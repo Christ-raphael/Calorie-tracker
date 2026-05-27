@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Track your daily calorie intake with a beautiful, modern calorie tracker. Log meals, view weekly progress, and manage macros — all stored locally." />
+  <title>CalorieFlow — Smart Calorie Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- ========== HEADER ========== -->
+    <header class="app-header">
+      <div class="app-header__logo">
+        <div class="app-header__icon">🔥</div>
+        <h1 class="app-header__title">CalorieFlow</h1>
+      </div>
+      <p class="app-header__date" id="headerDate"></p>
+    </header>
+
+    <!-- ========== DASHBOARD ========== -->
+    <section class="dashboard" id="dashboard">
+
+      <!-- Calorie Ring Card -->
+      <div class="glass-card dashboard__ring-card">
+        <div class="calorie-ring" id="calorieRing">
+          <svg viewBox="0 0 170 170">
+            <defs>
+              <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6c5ce7" />
+                <stop offset="100%" stop-color="#a29bfe" />
+              </linearGradient>
+              <linearGradient id="ringGradientWarning" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fdcb6e" />
+                <stop offset="100%" stop-color="#e17055" />
+              </linearGradient>
+              <linearGradient id="ringGradientDanger" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e17055" />
+                <stop offset="100%" stop-color="#d63031" />
+              </linearGradient>
+              <linearGradient id="ringGradientSuccess" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00b894" />
+                <stop offset="100%" stop-color="#55efc4" />
+              </linearGradient>
+            </defs>
+            <circle class="calorie-ring__bg" cx="85" cy="85" r="80" />
+            <circle class="calorie-ring__progress" id="ringProgress" cx="85" cy="85" r="80" />
+          </svg>
+          <div class="calorie-ring__center">
+            <div class="calorie-ring__consumed" id="consumedDisplay">0</div>
+            <div class="calorie-ring__label">calories</div>
+          </div>
+        </div>
+        <p class="calorie-ring__goal-text">Daily goal: <span id="goalDisplay">2000</span> kcal</p>
+        <div class="goal-editor">
+          <input
+            type="number"
+            class="goal-editor__input"
+            id="goalInput"
+            value="2000"
+            min="500"
+            max="10000"
+            step="50"
+            aria-label="Set daily calorie goal"
+          />
+          <span class="goal-editor__label">kcal goal</span>
+        </div>
+      </div>
+
+      <!-- Macros Card -->
+      <div class="glass-card dashboard__macros-card">
+        <div class="macro-item macro-item--protein">
+          <div class="macro-item__header">
+            <span class="macro-item__name">🥩 Protein</span>
+            <span class="macro-item__value" id="proteinDisplay">0g</span>
+          </div>
+          <div class="macro-item__bar">
+            <div class="macro-item__fill" id="proteinBar"></div>
+          </div>
+        </div>
+
+        <div class="macro-item macro-item--carbs">
+          <div class="macro-item__header">
+            <span class="macro-item__name">🍞 Carbs</span>
+            <span class="macro-item__value" id="carbsDisplay">0g</span>
+          </div>
+          <div class="macro-item__bar">
+            <div class="macro-item__fill" id="carbsBar"></div>
+          </div>
+        </div>
+
+        <div class="macro-item macro-item--fat">
+          <div class="macro-item__header">
+            <span class="macro-item__name">🥑 Fat</span>
+            <span class="macro-item__value" id="fatDisplay">0g</span>
+          </div>
+          <div class="macro-item__bar">
+            <div class="macro-item__fill" id="fatBar"></div>
+          </div>
+        </div>
+
+        <div class="remaining-calories">
+          <div class="remaining-calories__number" id="remainingDisplay">2000</div>
+          <div class="remaining-calories__text">remaining</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========== ADD FOOD ========== -->
+    <section class="add-food" id="addFood">
+      <button class="add-food__toggle" id="addFoodToggle" type="button">
+        <span class="add-food__toggle-icon">+</span>
+        <span>Add Food Entry</span>
+      </button>
+
+      <div class="add-food__panel" id="addFoodPanel">
+        <div class="glass-card">
+          <form class="food-form" id="foodForm">
+            <div class="food-form__group food-form__group--full">
+              <label class="food-form__label" for="foodName">Food Name</label>
+              <input class="food-form__input" type="text" id="foodName" placeholder="e.g., Grilled Chicken Breast" required />
+            </div>
+
+            <div class="food-form__group">
+              <label class="food-form__label" for="foodCalories">Calories</label>
+              <input class="food-form__input" type="number" id="foodCalories" placeholder="kcal" min="0" required />
+            </div>
+
+            <div class="food-form__group">
+              <label class="food-form__label" for="foodMeal">Meal</label>
+              <select class="food-form__select" id="foodMeal">
+                <option value="breakfast">🌅 Breakfast</option>
+                <option value="lunch">☀️ Lunch</option>
+                <option value="dinner">🌙 Dinner</option>
+                <option value="snack">🍿 Snack</option>
+              </select>
+            </div>
+
+            <div class="food-form__group">
+              <label class="food-form__label" for="foodProtein">Protein (g)</label>
+              <input class="food-form__input" type="number" id="foodProtein" placeholder="0" min="0" step="0.1" />
+            </div>
+
+            <div class="food-form__group">
+              <label class="food-form__label" for="foodCarbs">Carbs (g)</label>
+              <input class="food-form__input" type="number" id="foodCarbs" placeholder="0" min="0" step="0.1" />
+            </div>
+
+            <div class="food-form__group">
+              <label class="food-form__label" for="foodFat">Fat (g)</label>
+              <input class="food-form__input" type="number" id="foodFat" placeholder="0" min="0" step="0.1" />
+            </div>
+
+            <button class="food-form__submit" type="submit" id="foodSubmitBtn">
+              Add Entry
+            </button>
+          </form>
+
+          <!-- Quick Add -->
+          <div class="quick-add">
+            <p class="quick-add__title">⚡ Quick Add</p>
+            <div class="quick-add__buttons" id="quickAddButtons">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TODAY'S LOG ========== -->
+    <section class="food-log" id="foodLog">
+      <div class="section-title">
+        <h2 class="section-title__text">Today's Log</h2>
+        <span class="section-title__badge" id="todayCount">0 items</span>
+      </div>
+      <div id="mealGroups">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ========== WEEKLY CHART ========== -->
+    <section class="weekly-chart" id="weeklyChart">
+      <div class="section-title">
+        <h2 class="section-title__text">Weekly Overview</h2>
+      </div>
+      <div class="glass-card">
+        <div class="chart-wrapper">
+          <div class="chart-goal-line" id="chartGoalLine">
+            <span class="chart-goal-line__label">Goal</span>
+          </div>
+          <div class="chart-container" id="chartContainer">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== STATS ========== -->
+    <section class="stats" id="stats">
+      <div class="section-title">
+        <h2 class="section-title__text">Statistics</h2>
+      </div>
+      <div class="stats-grid">
+        <div class="glass-card stat-card">
+          <div class="stat-card__icon">📊</div>
+          <div class="stat-card__value" id="statWeekTotal">0</div>
+          <div class="stat-card__label">This Week</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-card__icon">📈</div>
+          <div class="stat-card__value" id="statAvgDaily">0</div>
+          <div class="stat-card__label">Daily Average</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-card__icon">⭐</div>
+          <div class="stat-card__value" id="statTopFood">—</div>
+          <div class="stat-card__label">Most Logged</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-card__icon">🔥</div>
+          <div class="stat-card__value" id="statStreak">0</div>
+          <div class="stat-card__label">Day Streak</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== DATA MANAGEMENT ========== -->
+    <section class="data-management">
+      <div class="section-title">
+        <h2 class="section-title__text">Data</h2>
+      </div>
+      <div class="data-actions">
+        <button class="data-btn" id="exportBtn" type="button">
+          📤 Export JSON
+        </button>
+        <button class="data-btn" id="importBtn" type="button">
+          📥 Import JSON
+        </button>
+        <input class="data-import-input" type="file" id="importFileInput" accept=".json" />
+        <button class="data-btn data-btn--danger" id="clearBtn" type="button">
+          🗑️ Clear All
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========== CONFIRM MODAL ========== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal__icon" id="modalIcon">⚠️</div>
+      <h3 class="modal__title" id="modalTitle">Are you sure?</h3>
+      <p class="modal__text" id="modalText">This action cannot be undone.</p>
+      <div class="modal__actions">
+        <button class="modal__btn modal__btn--cancel" id="modalCancel" type="button">Cancel</button>
+        <button class="modal__btn modal__btn--confirm" id="modalConfirm" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div class="toast" id="toast">
+    <span class="toast__icon" id="toastIcon">✅</span>
+    <span id="toastText">Action completed</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
